@@ -1,0 +1,23 @@
+name: Fix v0.9.0 updater asset names
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/fix-v090-assets.yml
+permissions:
+  contents: write
+jobs:
+  publish-abi-names:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish universal APK under ABI names
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v0.9.0 --repo "$GITHUB_REPOSITORY" --pattern 'MoonKnightStream-0.9.0.apk' --dir .
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp MoonKnightStream-0.9.0.apk "MoonKnightStream-0.9.0-$abi.apk"
+          done
+          gh release upload v0.9.0 --repo "$GITHUB_REPOSITORY" --clobber MoonKnightStream-0.9.0-arm64-v8a.apk MoonKnightStream-0.9.0-armeabi-v7a.apk MoonKnightStream-0.9.0-x86_64.apk
+          gh release view v0.9.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
